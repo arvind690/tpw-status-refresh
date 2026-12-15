@@ -1,0 +1,46 @@
+name: TPW status refresh (DN Master)
+
+on:
+  schedule:
+    - cron: '30 0 * * *'   # 6:00 AM IST (GitHub often starts scheduled runs late)
+    - cron: '0 7 * * *'    # 12:30 PM IST
+    - cron: '30 11 * * *'  # 5:00 PM IST
+  workflow_dispatch: {}    # "Run workflow" button for a manual run
+
+permissions:
+  contents: write          # only used by the keep-alive step below
+
+concurrency:
+  group: tpw-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TZ: Asia/Kolkata
+      WEBAPP_URL: ${{ secrets.WEBAPP_URL }}
+      TPW_SECRET: ${{ secrets.TPW_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Refresh DN Master statuses
+        run: node tpw-refresh.js
+      # GitHub pauses schedules in public repositories after 60 days without a commit.
+      - name: Keep the schedule alive
+        if: always() && github.event_name == 'schedule'
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt $(( 45 * 86400 )) ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "Keep scheduled refresh active"
+            git push
+          fi
