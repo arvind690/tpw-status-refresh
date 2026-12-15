@@ -22,7 +22,7 @@ const CONCURRENCY = Number(process.env.CONCURRENCY || 8);
 const POST_EVERY = 200;
 const REFRESH_BEFORE_EXPIRY = 6 * 60 * 1000; // portal tokens live ~30 min
 const NO_RECORD_STREAK = 8;                   // this many "no record" replies in a row => new token
-const RUN_DEADLINE = 38 * 60 * 1000;          // stop starting lookups after 38 min (job limit 45)
+const RUN_DEADLINE = 80 * 60 * 1000;          // stop starting lookups after 80 min (job limit 90)
 const SKIP_STATUS = 'SERVICE RELEASED';
 
 if (!WEBAPP_URL || !SECRET) {
