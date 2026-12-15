@@ -17,7 +17,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     env:
       TZ: Asia/Kolkata
       WEBAPP_URL: ${{ secrets.WEBAPP_URL }}
