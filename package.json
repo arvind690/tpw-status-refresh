@@ -1,0 +1,13 @@
+{
+  "name": "tpw-dn-master-refresh",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Refreshes TPWODL application status into the DN Master ULA sheet (cloud version of the TPW bookmarklet).",
+  "main": "tpw-refresh.js",
+  "scripts": {
+    "start": "node tpw-refresh.js"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}
